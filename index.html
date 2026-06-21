@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>TRADE67</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="theme-color" content="#0f0f0f">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f0f0f;
+      --surface: #1a1a1a;
+      --surface2: #242424;
+      --border: rgba(255,255,255,0.08);
+      --border2: rgba(255,255,255,0.14);
+      --text: #f0f0f0;
+      --muted: #888;
+      --blue: #4a9eff;
+      --blue-dim: rgba(74,158,255,0.12);
+      --green: #3ecf8e;
+      --green-dim: rgba(62,207,142,0.12);
+      --amber: #f5a623;
+      --amber-dim: rgba(245,166,35,0.12);
+      --red: #e05252;
+      --red-dim: rgba(224,82,82,0.12);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 16px;
+      line-height: 1.5;
+      min-height: 100dvh;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    header {
+      padding: 24px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    header h1 {
+      font-size: 32px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+    }
+
+    header .header-rule {
+      width: 40px;
+      height: 2px;
+      background: var(--blue);
+      border-radius: 1px;
+    }
+
+    .page { padding: 16px 16px 40px; display: flex; flex-direction: column; gap: 10px; max-width: 480px; margin: 0 auto; }
+
+    .card {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .card.results-card {
+      border: 1px solid rgba(74,158,255,0.25);
+      padding: 20px 16px;
+    }
+
+    .card.results-card .card-title { color: var(--blue); opacity: 0.7; }
+
+    .card-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    /* Segmented control */
+    .seg-control {
+      display: flex;
+      background: var(--surface2);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg-btn {
+      flex: 1;
+      padding: 7px 4px;
+      border-radius: 6px;
+      border: none;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.15s;
+      -webkit-tap-highlight-color: transparent;
+      white-space: nowrap;
+      text-align: center;
+    }
+    .seg-btn:active { opacity: 0.7; }
+    .seg-btn.active {
+      background: var(--blue-dim);
+      color: var(--blue);
+      box-shadow: 0 0 0 0.5px var(--blue);
+    }
+
+    /* Currency chips */
+    .chips { display: flex; gap: 6px; flex-wrap: nowrap; justify-content: center; }
+    .chip {
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 0.5px solid var(--border2);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      font-family: 'IBM Plex Mono', monospace;
+      transition: all 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .chip:active { transform: scale(0.96); }
+    .chip.active-blue { background: var(--blue-dim); color: var(--blue); border-color: var(--blue); }
+
+    /* Sliders */
+    .slider-row { margin-bottom: 18px; }
+    .slider-row:last-child { margin-bottom: 0; }
+    .slider-header { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-bottom: 8px; }
+    .slider-label { font-size: 14px; color: var(--muted); }
+    .slider-val { font-size: 16px; font-weight: 600; color: var(--text); }
+
+    input[type=range] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--surface2);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--text);
+      border: 3px solid var(--bg);
+      box-shadow: 0 0 0 1px var(--border2);
+      cursor: pointer;
+    }
+    input[type=range]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--text);
+      border: 3px solid var(--bg);
+      cursor: pointer;
+    }
+
+    /* Metrics 2x2 grid */
+    .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .metric {
+      background: var(--surface2);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      text-align: center;
+    }
+    .metric.green { background: var(--green-dim); }
+    .metric.red { background: var(--red-dim); }
+    .metric.blue { background: var(--blue-dim); }
+    .metric-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .metric.green .metric-label { color: var(--green); opacity: 0.8; }
+    .metric.red .metric-label { color: var(--red); opacity: 0.8; }
+    .metric.blue .metric-label { color: var(--blue); opacity: 0.8; }
+    .metric-value { font-size: 20px; font-weight: 700; color: var(--text); letter-spacing: -0.5px; }
+    .metric.green .metric-value { color: var(--green); }
+    .metric.red .metric-value { color: var(--red); }
+    .metric.blue .metric-value { color: var(--blue); }
+    .metric-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .metric.green .metric-sub { color: var(--green); opacity: 0.7; }
+    .metric.blue .metric-sub { color: var(--blue); opacity: 0.7; }
+
+    /* Deploy bar */
+    .deploy-row { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 5px; }
+    .bar-track { height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 3px; transition: width 0.25s, background 0.25s; }
+
+    /* Number inputs */
+    input[type=number] {
+      width: 100%;
+      background: var(--surface2);
+      border: 0.5px solid var(--border2);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 18px;
+      font-weight: 600;
+      padding: 13px 14px;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    input[type=number]:focus { border-color: var(--blue); }
+    input[type=number]::placeholder { color: var(--muted); font-weight: 400; }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+    /* Position size override input inside metric */
+    #pos-size {
+      width: 100%;
+      font-size: 18px;
+      font-weight: 700;
+      text-align: center;
+      padding: 4px 4px 4px 18px;
+      background: transparent;
+      border: 0.5px solid var(--border2);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: 'IBM Plex Mono', monospace;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    #pos-size:focus { border-color: var(--blue); outline: none; }
+    #pos-size::-webkit-inner-spin-button,
+    #pos-size::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+    /* Detail rows */
+    .detail-rows { margin-top: 14px; display: flex; flex-direction: column; gap: 0; }
+    .detail-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 11px 0;
+      border-bottom: 0.5px solid var(--border);
+      font-size: 14px;
+      text-align: center;
+    }
+    .detail-row:last-child { border-bottom: none; }
+    .detail-row .dl { color: var(--muted); }
+    .detail-row .dv { font-weight: 600; }
+    .detail-row .dv.green { color: var(--green); }
+    .detail-row .dv.red { color: var(--red); }
+
+    .hidden { display: none; }
+    .section-divider { height: 0.5px; background: var(--border); margin: 14px 0; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>TRADE67</h1>
+  <div class="header-rule"></div>
+</header>
+
+<div class="page">
+
+  <!-- Account size -->
+  <div class="card">
+    <div class="card-title">Account size</div>
+    <div style="position:relative; display:flex; align-items:center;">
+      <span style="position:absolute; left:14px; color:var(--muted); font-size:18px; pointer-events:none;">£</span>
+      <input type="text" id="account" value="10,000" inputmode="decimal" oninput="onAccountEdit()" style="width:100%; font-size:22px; font-weight:600; padding:12px 14px 12px 34px; text-align:center; background:var(--surface2); color:var(--text); border:0.5px solid var(--border2); border-radius:var(--radius-sm); font-family:inherit; outline:none;">
+    </div>
+  </div>
+
+  <!-- Risk method -->
+  <div class="card">
+    <div class="card-title">Risk per trade</div>
+    <div class="seg-control">
+      <button class="seg-btn" onclick="setMethod(0.5, this)">0.5%</button>
+      <button class="seg-btn active" onclick="setMethod(1, this)">1%</button>
+      <button class="seg-btn" onclick="setMethod(2, this)">2%</button>
+    </div>
+  </div>
+
+  <!-- Results card — above sliders so it's visible first on mobile -->
+  <div class="card results-card">
+    <div class="card-title">Results</div>
+    <div class="metric" style="margin-bottom:10px;">
+      <div class="metric-label">Position size</div>
+      <div style="position:relative; display:flex; align-items:center; justify-content:center; margin:4px 0;">
+        <span style="position:absolute; left:8px; color:var(--muted); font-size:14px; pointer-events:none;">£</span>
+        <input type="number" id="pos-size" value="2000" min="0" step="1" inputmode="decimal" oninput="onPosSizeEdit()">
+      </div>
+      <div class="metric-sub" id="pos-size-hint">Tap to override</div>
+      <button id="pos-size-reset" onclick="resetPosSize()" style="display:none; margin-top:6px; font-size:11px; color:var(--muted); background:transparent; border:0.5px solid var(--border2); border-radius:20px; padding:3px 10px; cursor:pointer; font-family:inherit;">↺ reset</button>
+    </div>
+    <div class="metrics">
+      <div class="metric green">
+        <div class="metric-label">Profit</div>
+        <div class="metric-value" id="take-profit">£200</div>
+        <div class="metric-sub" id="tp-sub">2:1 → 10% gain</div>
+      </div>
+      <div class="metric red">
+        <div class="metric-label">Max loss</div>
+        <div class="metric-value" id="max-loss">£100</div>
+        <div class="metric-sub" id="max-loss-pct">1.0% of account</div>
+      </div>
+    </div>
+
+    <div style="margin-top:16px;">
+      <div class="deploy-row">
+        <span>Account deployed</span>
+        <span id="pct-deployed-label">20% of account</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" id="bar-fill" style="width:20%;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sliders -->
+  <div class="card">
+    <div class="card-title">Your trade</div>
+
+    <div class="slider-row">
+      <div class="slider-header">
+        <span class="slider-label">Risk per trade</span>
+        <span class="slider-val" id="risk-out">1.0%</span>
+      </div>
+      <input type="range" id="risk" min="0.1" max="5" step="0.1" value="1" oninput="update()" onchange="saveLS()">
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-header">
+        <span class="slider-label">Stop loss</span>
+        <span class="slider-val" id="stop-out">5.0%</span>
+      </div>
+      <input type="range" id="stop" min="0.5" max="20" step="0.5" value="5" oninput="update()" onchange="saveLS()">
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-header">
+        <span class="slider-label">Reward : risk ratio</span>
+        <span class="slider-val" id="rr-out">2 : 1</span>
+      </div>
+      <input type="range" id="rr" min="1" max="5" step="0.5" value="2" oninput="update()" onchange="saveLS()">
+    </div>
+  </div>
+
+  <!-- Entry price -->
+  <div class="card">
+    <div class="card-title">Entry price</div>
+    <div class="chips" style="margin-bottom:10px;">
+      <button class="chip active-blue" id="cur-USD" onclick="setCurrency('USD', this)">$ USD</button>
+      <button class="chip" id="cur-EUR" onclick="setCurrency('EUR', this)">€ EUR</button>
+      <button class="chip" id="cur-GBP" onclick="setCurrency('GBP', this)">£ GBP</button>
+    </div>
+    <div style="font-size:10px; color:var(--muted); opacity:0.55; text-align:center; margin-bottom:8px; min-height:14px;" id="rate-display"></div>
+    <input type="number" id="entry" placeholder="0.00" min="0" step="0.01" inputmode="decimal" oninput="update()">
+
+    <div class="section-divider"></div>
+
+    <div style="font-size:11px; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; color:var(--muted); text-align:center; margin-bottom:8px;">Shares held</div>
+    <input type="number" id="shares" placeholder="0" min="0" step="any" inputmode="decimal" oninput="update()" style="font-size:16px;">
+
+    <div class="detail-rows hidden" id="entry-detail">
+      <div class="detail-row">
+        <span class="dl">Units</span>
+        <span class="dv" id="units">—</span>
+      </div>
+      <div class="detail-row">
+        <span class="dl">Stop loss price</span>
+        <span class="dv red" id="stop-trigger">—</span>
+        <span style="font-size:11px; color:var(--red); opacity:0.7;" id="stop-total">—</span>
+      </div>
+      <div class="detail-row">
+        <span class="dl">Take profit price</span>
+        <span class="dv green" id="tp-price">—</span>
+        <span style="font-size:11px; color:var(--green); opacity:0.7;" id="tp-total">—</span>
+      </div>
+      <div class="detail-row">
+        <span class="dl">Loss per unit</span>
+        <span class="dv red" id="loss-per-unit">—</span>
+      </div>
+      <div class="detail-row">
+        <span class="dl">Gain per unit at target</span>
+        <span class="dv green" id="gain-per-unit">—</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let riskPct = 1;
+  let posSizeOverride = null;
+  let entryCurrency = 'USD';
+  let fxRate = 1;
+  const fxSymbols = { USD: '$', EUR: '€', GBP: '£' };
+
+  function saveLS() {
+    try {
+      localStorage.setItem('t67', JSON.stringify({
+        account: document.getElementById('account').value,
+        risk: document.getElementById('risk').value,
+        stop: document.getElementById('stop').value,
+        rr: document.getElementById('rr').value,
+      }));
+    } catch(e) {}
+  }
+
+  function loadLS() {
+    try {
+      const d = JSON.parse(localStorage.getItem('t67') || 'null');
+      if (!d) return;
+      if (d.account) document.getElementById('account').value = d.account;
+      if (d.risk) {
+        document.getElementById('risk').value = d.risk;
+        riskPct = parseFloat(d.risk);
+        const vals = [0.5, 1, 2];
+        document.querySelectorAll('.seg-btn').forEach((btn, i) => {
+          btn.classList.toggle('active', vals[i] === riskPct);
+        });
+      }
+      if (d.stop) document.getElementById('stop').value = d.stop;
+      if (d.rr) document.getElementById('rr').value = d.rr;
+    } catch(e) {}
+  }
+
+  function setCurrency(cur, el) {
+    entryCurrency = cur;
+    document.querySelectorAll('#cur-USD, #cur-EUR, #cur-GBP').forEach(b => b.classList.remove('active-blue'));
+    el.classList.add('active-blue');
+    if (cur === 'GBP') {
+      fxRate = 1;
+      document.getElementById('rate-display').textContent = '';
+      update();
+    } else {
+      document.getElementById('rate-display').textContent = 'Fetching live rate…';
+      fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/' + cur.toLowerCase() + '.json')
+        .then(r => r.json())
+        .then(data => {
+          fxRate = data[cur.toLowerCase()]['gbp'];
+          document.getElementById('rate-display').textContent = '1 ' + cur + ' = £' + fxRate.toFixed(4) + ' (live)';
+          update();
+        })
+        .catch(() => {
+          document.getElementById('rate-display').textContent = 'Rate unavailable — enter price in £';
+          fxRate = 1;
+          update();
+        });
+    }
+  }
+
+  function fmtFx(n) {
+    return fxSymbols[entryCurrency] + n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function onAccountEdit() {
+    const raw = document.getElementById('account').value.replace(/,/g, '');
+    if (!isNaN(parseFloat(raw))) { update(); saveLS(); }
+  }
+
+  document.getElementById('account').addEventListener('blur', () => {
+    const el = document.getElementById('account');
+    const val = parseFloat(el.value.replace(/,/g, ''));
+    if (!isNaN(val) && val > 0) { el.value = val.toLocaleString('en-GB'); saveLS(); }
+  });
+
+  function getAccount() {
+    return parseFloat(document.getElementById('account').value.replace(/,/g, '')) || 0;
+  }
+
+  function setMethod(pct, el) {
+    riskPct = pct;
+    document.querySelectorAll('.seg-btn').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('risk').value = pct;
+    posSizeOverride = null;
+    updateResetBtn();
+    update();
+    saveLS();
+  }
+
+  function onPosSizeEdit() {
+    const val = parseFloat(document.getElementById('pos-size').value);
+    posSizeOverride = (!isNaN(val) && val > 0) ? val : null;
+    updateResetBtn();
+    update();
+  }
+
+  function resetPosSize() {
+    posSizeOverride = null;
+    updateResetBtn();
+    update();
+  }
+
+  function updateResetBtn() {
+    document.getElementById('pos-size-reset').style.display = posSizeOverride !== null ? 'inline-block' : 'none';
+    document.getElementById('pos-size-hint').textContent = posSizeOverride !== null ? 'Custom amount' : 'Tap to override';
+  }
+
+  const posSizeEl = document.getElementById('pos-size');
+  posSizeEl.addEventListener('focus', () => { if (posSizeOverride === null) posSizeEl.value = ''; });
+  posSizeEl.addEventListener('blur', () => {
+    const val = parseFloat(posSizeEl.value);
+    posSizeOverride = (!isNaN(val) && val > 0) ? val : null;
+    updateResetBtn();
+    update();
+  });
+
+  function fmt(n) {
+    return '£' + n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function update() {
+    const account = getAccount();
+    riskPct = parseFloat(document.getElementById('risk').value);
+    const stopPct = parseFloat(document.getElementById('stop').value) / 100;
+    const rr = parseFloat(document.getElementById('rr').value);
+    const entryVal = parseFloat(document.getElementById('entry').value);
+
+    document.getElementById('risk-out').textContent = riskPct.toFixed(1) + '%';
+    document.getElementById('stop-out').textContent = (stopPct * 100).toFixed(1) + '%';
+    document.getElementById('rr-out').textContent = rr.toFixed(1).replace('.0','') + ' : 1';
+
+    const maxLoss = account * (riskPct / 100);
+    const calcPosSize = maxLoss / stopPct;
+    const posSize = posSizeOverride !== null ? posSizeOverride : calcPosSize;
+    const effectiveLoss = posSize * stopPct;
+    const tpAmt = posSize * stopPct * rr;
+    const pctDeployed = (posSize / account) * 100;
+    const tpGainPct = (stopPct * rr * 100).toFixed(1);
+    const rrLabel = rr.toFixed(1).replace('.0','');
+    if (posSizeOverride === null && document.activeElement !== posSizeEl) {
+      posSizeEl.value = Math.round(calcPosSize);
+    }
+
+    document.getElementById('max-loss').textContent = fmt(effectiveLoss);
+    document.getElementById('max-loss-pct').textContent = (effectiveLoss / account * 100).toFixed(1) + '% of account';
+    document.getElementById('take-profit').textContent = fmt(tpAmt);
+    document.getElementById('tp-sub').textContent = rrLabel + ':1 → ' + tpGainPct + '% gain';
+    document.getElementById('pct-deployed-label').textContent = Math.min(pctDeployed, 999).toFixed(0) + '% of account';
+
+    const barPct = Math.min(pctDeployed, 100);
+    const fill = document.getElementById('bar-fill');
+    fill.style.width = barPct.toFixed(1) + '%';
+    fill.style.background = pctDeployed > 50 ? '#e05252' : pctDeployed > 25 ? '#f5a623' : '#4a9eff';
+
+    if (!isNaN(entryVal) && entryVal > 0) {
+      const entryGBP = entryVal * fxRate;
+      const stopTrigger = entryVal * (1 - stopPct);
+      const tpPrice = entryVal * (1 + stopPct * rr);
+      const stopTriggerGBP = stopTrigger * fxRate;
+      const tpPriceGBP = tpPrice * fxRate;
+      const lossPerUnit = entryVal - stopTrigger;
+      const gainPerUnit = tpPrice - entryVal;
+      const sharesInput = parseFloat(document.getElementById('shares').value);
+      const units = (!isNaN(sharesInput) && sharesInput > 0) ? sharesInput : posSize / entryGBP;
+      const valueAtStop = units * stopTrigger * fxRate;
+      const valueAtTP = units * tpPrice * fxRate;
+      const isFx = entryCurrency !== 'GBP';
+
+      document.getElementById('units').textContent = units.toFixed(8).replace(/\.?0+$/, '') + ' shares';
+      document.getElementById('stop-trigger').textContent = fmtFx(stopTrigger) + (isFx ? ' (£' + stopTriggerGBP.toFixed(2) + ')' : '');
+      document.getElementById('stop-total').textContent = '→ you keep ' + fmt(valueAtStop);
+      document.getElementById('tp-price').textContent = fmtFx(tpPrice) + (isFx ? ' (£' + tpPriceGBP.toFixed(2) + ')' : '');
+      document.getElementById('tp-total').textContent = '→ total back ' + fmt(valueAtTP);
+      document.getElementById('loss-per-unit').textContent = fmtFx(lossPerUnit) + (isFx ? ' (£' + (lossPerUnit * fxRate).toFixed(2) + ')' : '');
+      document.getElementById('gain-per-unit').textContent = fmtFx(gainPerUnit) + (isFx ? ' (£' + (gainPerUnit * fxRate).toFixed(2) + ')' : '');
+      document.getElementById('entry-detail').classList.remove('hidden');
+    } else {
+      document.getElementById('entry-detail').classList.add('hidden');
+    }
+  }
+
+  loadLS();
+  setCurrency('USD', document.getElementById('cur-USD'));
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
+</body>
+</html>
